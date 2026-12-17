@@ -18,6 +18,10 @@ on:
   schedule:
     - cron: '17 3 * * 1-5' # nightly regression, weekdays
 
+permissions:
+  contents: read
+  checks: write # lets the JUnit summary publish a check run
+
 jobs:
   test:
     runs-on: ubuntu-latest
