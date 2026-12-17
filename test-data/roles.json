@@ -1,0 +1,10 @@
+{
+  "Admin": {
+    "visibleMenus": ["Admin", "PIM", "Leave", "Time", "Recruitment", "My Info", "Dashboard"],
+    "hiddenMenus": []
+  },
+  "ESS": {
+    "visibleMenus": ["Leave", "Time", "My Info", "Dashboard"],
+    "hiddenMenus": ["Admin", "PIM", "Recruitment", "Maintenance"]
+  }
+}
