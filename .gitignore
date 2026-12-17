@@ -1,0 +1,12 @@
+node_modules/
+.auth/
+.env
+test-results/
+playwright/.cache/
+*.log
+.DS_Store
+Thumbs.db
+
+# reports/ is intentionally NOT ignored so a sample run can be committed as a deliverable.
+# Uncomment to stop tracking reports once CI artifacts are used instead:
+# reports/
