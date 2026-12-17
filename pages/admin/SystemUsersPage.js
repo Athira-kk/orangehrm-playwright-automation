@@ -25,7 +25,8 @@ class SystemUsersPage extends BasePage {
 
   async searchByUsername(username) {
     await fillByLabel(this.filterForm, 'Username', username);
-    await waitForApi(this.page, USERS_API, () => this.searchButton.click());
+    // Match on the filter itself: the list also reloads unfiltered after a save.
+    await waitForApi(this.page, [USERS_API, `username=${encodeURIComponent(username)}`], () => this.searchButton.click());
     await this.waitForLoaders();
   }
 
