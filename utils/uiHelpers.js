@@ -64,10 +64,16 @@ async function waitForLoaders(page) {
   await page.locator('.oxd-loading-spinner, .oxd-form-loader').first().waitFor({ state: 'hidden' }).catch(() => {});
 }
 
-/** Run an action and wait for the matching API response (more reliable than fixed waits). */
-async function waitForApi(page, urlPart, action, method = 'GET') {
+/**
+ * Run an action and wait for the matching API response (more reliable than fixed waits).
+ * `urlParts` is a string or an array of strings that must all appear in the URL, e.g.
+ * ['/api/v2/admin/users', 'username=jdoe'] so a background reload of the same endpoint isn't mistaken
+ * for the response to this action.
+ */
+async function waitForApi(page, urlParts, action, method = 'GET') {
+  const parts = [].concat(urlParts);
   const [response] = await Promise.all([
-    page.waitForResponse((r) => r.url().includes(urlPart) && r.request().method() === method),
+    page.waitForResponse((r) => parts.every((p) => r.url().includes(p)) && r.request().method() === method),
     action(),
   ]);
   return response;
