@@ -1,0 +1,78 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_env:
+        description: 'Environment (config/env/<name>.env)'
+        type: choice
+        options: [demo, qa, staging]
+        default: demo
+      grep:
+        description: 'Tag filter, e.g. @smoke, @e2e (blank = all)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '17 3 * * 1-5' # nightly regression, weekdays
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TEST_ENV: ${{ github.event.inputs.test_env || 'demo' }}
+      # Override committed credentials from repository secrets when present
+      ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        # Empty secrets are unset so they don't mask the values in config/env/*.env
+        shell: bash
+        run: |
+          [ -z "$ADMIN_USERNAME" ] && unset ADMIN_USERNAME
+          [ -z "$ADMIN_PASSWORD" ] && unset ADMIN_PASSWORD
+          if [ -n "${{ github.event.inputs.grep }}" ]; then
+            npx playwright test --grep "${{ github.event.inputs.grep }}"
+          else
+            npx playwright test
+          fi
+        env:
+          CI: true
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-report-${{ env.TEST_ENV }}-${{ github.run_number }}
+          path: reports/
+          retention-days: 30
+
+      - name: Upload failure evidence (screenshots, videos, traces)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ env.TEST_ENV }}-${{ github.run_number }}
+          path: test-results/
+          retention-days: 30
+
+      - name: Publish JUnit summary
+        if: ${{ !cancelled() }}
+        uses: mikepenz/action-junit-report@v4
+        with:
+          report_paths: reports/junit/results.xml
