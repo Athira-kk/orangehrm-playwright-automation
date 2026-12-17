@@ -1,0 +1,31 @@
+{
+  "name": "kk-playwright-orangehrm",
+  "version": "1.0.0",
+  "description": "Playwright + JavaScript automation framework for the OrangeHRM employee lifecycle",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "cross-env HEADLESS=false playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:auth": "playwright test --grep @auth",
+    "test:employee": "playwright test --grep @employee",
+    "test:rbac": "playwright test --grep @rbac",
+    "test:demo": "cross-env TEST_ENV=demo playwright test",
+    "test:qa": "cross-env TEST_ENV=qa playwright test",
+    "test:staging": "cross-env TEST_ENV=staging playwright test",
+    "test:all-browsers": "cross-env BROWSERS=chromium,firefox,webkit playwright test",
+    "test:ci": "cross-env CI=true playwright test",
+    "report": "playwright show-report reports/html-report",
+    "clean": "node -e \"['reports','test-results','.auth'].forEach(d=>require('fs').rmSync(d,{recursive:true,force:true}))\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.4.5"
+  }
+}
